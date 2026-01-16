@@ -1,0 +1,16 @@
+# Arquivos de configuração privada
+config.js
+
+# Node modules (se usar npm)
+node_modules/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.temp

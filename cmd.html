@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMD - Painel de Controle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .terminal-container {
+            width: 90%;
+            max-width: 900px;
+            height: 80vh;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: linear-gradient(135deg, #003300 0%, #006600 100%);
+            padding: 15px 20px;
+            border-bottom: 2px solid #00ff00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .terminal-title {
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .terminal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .terminal-btn {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .btn-close {
+            background: #ff5f56;
+        }
+
+        .btn-minimize {
+            background: #ffbd2e;
+        }
+
+        .btn-maximize {
+            background: #27c93f;
+        }
+
+        .terminal-output {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .terminal-output::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal-output::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        .terminal-output::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 4px;
+        }
+
+        .terminal-line {
+            margin-bottom: 8px;
+        }
+
+        .prompt {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .command {
+            color: #00ccff;
+        }
+
+        .success {
+            color: #00ff00;
+        }
+
+        .error {
+            color: #ff0000;
+        }
+
+        .warning {
+            color: #ffaa00;
+        }
+
+        .info {
+            color: #00aaff;
+        }
+
+        .terminal-input-container {
+            padding: 15px 20px;
+            background: rgba(0, 50, 0, 0.3);
+            border-top: 2px solid #00ff00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-active {
+            background: #ff0000;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        .status-inactive {
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .welcome-text {
+            color: #00aaff;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .ascii-art {
+            color: #00ff00;
+            font-size: 10px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .config-warning {
+            background: rgba(255, 170, 0, 0.2);
+            border: 1px solid #ffaa00;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="terminal-title">
+                <span>⚡ SISTEMA DE CONTROLE - CMD (API Edition)</span>
+                <span id="statusIndicator" class="status-indicator status-inactive"></span>
+            </div>
+            <div class="terminal-buttons">
+                <div class="terminal-btn btn-close"></div>
+                <div class="terminal-btn btn-minimize"></div>
+                <div class="terminal-btn btn-maximize"></div>
+            </div>
+        </div>
+
+        <div class="terminal-output" id="output">
+            <div class="ascii-art">
+                ██████╗███╗ ███╗██████╗ ██████╗ █████╗ ███╗ ██╗███████╗██╗
+                ██╔════╝████╗ ████║██╔══██╗ ██╔══██╗██╔══██╗████╗ ██║██╔════╝██║
+                ██║ ██╔████╔██║██║ ██║ ██████╔╝███████║██╔██╗ ██║█████╗ ██║
+                ██║ ██║╚██╔╝██║██║ ██║ ██╔═══╝ ██╔══██║██║╚██╗██║██╔══╝ ██║
+                ╚██████╗██║ ╚═╝ ██║██████╔╝ ██║ ██║ ██║██║ ╚████║███████╗███████╗
+                ╚═════╝╚═╝ ╚═╝╚═════╝ ╚═╝ ╚═╝ ╚═╝╚═╝ ╚═══╝╚══════╝╚══════╝
+            </div>
+            <div class="welcome-text">Bem-vindo ao Sistema de Controle de Manutenção v3.0 (API Edition)</div>
+            <div class="config-warning">
+                <div class="warning">⚠ CONFIGURAÇÃO NECESSÁRIA:</div>
+                <div class="info">Configure seu GITHUB_TOKEN e GIST_ID no código (linhas 185-186)</div>
+                <div class="info">Veja instruções em SETUP.md</div>
+            </div>
+            <div class="terminal-line info">Digite 'help' para ver os comandos disponíveis.</div>
+            <div class="terminal-line" style="margin-bottom: 20px;">
+                ─────────────────────────────────────────────────────────────────</div>
+        </div>
+
+        <div class="terminal-input-container">
+            <span class="prompt">root@sistema:~$</span>
+            <input type="text" class="terminal-input" id="commandInput" autofocus autocomplete="off">
+        </div>
+    </div>
+
+    <!-- Carregar configurações externas (NÃO será commitado no GitHub) -->
+    <script src="config.js"></script>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // CONFIGURAÇÃO AGORA VEM DO ARQUIVO config.js
+        // ═══════════════════════════════════════════════════════════
+        const GITHUB_TOKEN = CONFIG.GITHUB_TOKEN;
+        const GIST_ID = CONFIG.GIST_ID;
+        // ═══════════════════════════════════════════════════════════
+
+        const output = document.getElementById('output');
+        const commandInput = document.getElementById('commandInput');
+        const statusIndicator = document.getElementById('statusIndicator');
+
+        let commandHistory = [];
+        let historyIndex = -1;
+
+        // Initialize
+        updateStatus();
+
+        commandInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                const command = this.value.trim().toLowerCase();
+                if (command) {
+                    executeCommand(command);
+                    commandHistory.push(command);
+                    historyIndex = commandHistory.length;
+                }
+                this.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    this.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    this.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    this.value = '';
+                }
+            }
+        });
+
+        function executeCommand(command) {
+            addLine(`<span class="prompt">root@sistema:~$</span> <span class="command">${command}</span>`);
+
+            switch (command) {
+                case 'push':
+                    pushMaintenance();
+                    break;
+                case 'update':
+                    updateMaintenance();
+                    break;
+                case 'status':
+                    checkStatus();
+                    break;
+                case 'help':
+                    showHelp();
+                    break;
+                case 'clear':
+                    clearTerminal();
+                    break;
+                case 'about':
+                    showAbout();
+                    break;
+                case 'config':
+                    showConfig();
+                    break;
+                default:
+                    addLine(`<span class="error">Erro: Comando '${command}' não reconhecido. Digite 'help' para ver os comandos disponíveis.</span>`);
+            }
+
+            output.scrollTop = output.scrollHeight;
+        }
+
+        async function pushMaintenance() {
+            if (!checkConfig()) return;
+
+            addLine('<span class="warning">⚠ Ativando modo de manutenção...</span>');
+
+            const statusData = {
+                maintenanceMode: "active",
+                lastUpdate: new Date().toISOString(),
+                message: "Sistema em manutenção"
+            };
+
+            try {
+                await updateGist(statusData);
+                addLine('<span class="success">✓ Modo de manutenção ATIVADO com sucesso!</span>');
+                addLine('<span class="info">→ Atualização em tempo real via API GitHub Gist</span>');
+                addLine('<span class="info">→ A página teste.html redirecionará automaticamente</span>');
+                setTimeout(updateStatus, 1000);
+            } catch (error) {
+                addLine(`<span class="error">✗ Erro ao ativar manutenção: ${error.message}</span>`);
+            }
+        }
+
+        async function updateMaintenance() {
+            if (!checkConfig()) return;
+
+            addLine('<span class="info">⟳ Desativando modo de manutenção...</span>');
+
+            const statusData = {
+                maintenanceMode: "inactive",
+                lastUpdate: new Date().toISOString(),
+                message: "Sistema operacional"
+            };
+
+            try {
+                await updateGist(statusData);
+                addLine('<span class="success">✓ Modo de manutenção DESATIVADO com sucesso!</span>');
+                addLine('<span class="info">→ Atualização em tempo real via API GitHub Gist</span>');
+                addLine('<span class="info">→ A página teste.html voltou ao normal</span>');
+                setTimeout(updateStatus, 1000);
+            } catch (error) {
+                addLine(`<span class="error">✗ Erro ao desativar manutenção: ${error.message}</span>`);
+            }
+        }
+
+        async function checkStatus() {
+            if (!checkConfig()) return;
+
+            addLine('<span class="info">📊 Verificando status via API...</span>');
+
+            try {
+                const data = await fetchGist();
+
+                addLine('<span class="info">═══════════════════════════════════════</span>');
+                addLine('<span class="info">📊 STATUS DO SISTEMA</span>');
+                addLine('<span class="info">═══════════════════════════════════════</span>');
+
+                if (data.maintenanceMode === 'active') {
+                    addLine('<span class="warning">Status: MANUTENÇÃO ATIVA 🔴</span>');
+                    addLine('<span class="info">Página: manutencao.html</span>');
+                } else {
+                    addLine('<span class="success">Status: OPERACIONAL ✓ 🟢</span>');
+                    addLine('<span class="info">Página: teste.html</span>');
+                }
+
+                addLine(`<span class="info">Última atualização: ${new Date(data.lastUpdate).toLocaleString('pt-BR')}</span>`);
+                addLine(`<span class="info">Mensagem: ${data.message}</span>`);
+                addLine('<span class="info">═══════════════════════════════════════</span>');
+
+                updateStatus();
+            } catch (error) {
+                addLine(`<span class="error">✗ Erro ao verificar status: ${error.message}</span>`);
+            }
+        }
+
+        function showHelp() {
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+            addLine('<span class="info">📋 COMANDOS DISPONÍVEIS</span>');
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+            addLine('<span class="success">push</span>      - Ativa o modo de manutenção (INSTANTÂNEO)');
+            addLine('<span class="success">update</span>    - Desativa o modo de manutenção (INSTANTÂNEO)');
+            addLine('<span class="success">status</span>    - Verifica o status atual do sistema');
+            addLine('<span class="success">config</span>    - Mostra status da configuração');
+            addLine('<span class="success">help</span>      - Exibe esta lista de comandos');
+            addLine('<span class="success">clear</span>     - Limpa a tela do terminal');
+            addLine('<span class="success">about</span>     - Informações sobre o sistema');
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+        }
+
+        function showAbout() {
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+            addLine('<span class="info">ℹ SOBRE O SISTEMA</span>');
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+            addLine('<span class="success">Nome:</span> Sistema de Controle de Manutenção');
+            addLine('<span class="success">Versão:</span> 3.0.0 (API Edition)');
+            addLine('<span class="success">Método:</span> GitHub Gist API');
+            addLine('<span class="success">Atualização:</span> Tempo Real (sem commits)');
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+        }
+
+        function showConfig() {
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+            addLine('<span class="info">⚙ CONFIGURAÇÃO</span>');
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+
+            const tokenConfigured = GITHUB_TOKEN !== 'SEU_GITHUB_TOKEN_AQUI' && GITHUB_TOKEN.length > 10;
+            const gistConfigured = GIST_ID !== 'SEU_GIST_ID_AQUI' && GIST_ID.length > 10;
+
+            addLine(`<span class="${tokenConfigured ? 'success' : 'error'}">Token GitHub: ${tokenConfigured ? '✓ Configurado' : '✗ Não configurado'}</span>`);
+            addLine(`<span class="${gistConfigured ? 'success' : 'error'}">Gist ID: ${gistConfigured ? '✓ Configurado' : '✗ Não configurado'}</span>`);
+
+            if (!tokenConfigured || !gistConfigured) {
+                addLine('<span class="warning">⚠ Configure no código (linhas 185-186)</span>');
+                addLine('<span class="info">Veja instruções em SETUP.md</span>');
+            }
+
+            addLine('<span class="info">═══════════════════════════════════════</span>');
+        }
+
+        function clearTerminal() {
+            output.innerHTML = '';
+            addLine('<span class="success">Terminal limpo.</span>');
+        }
+
+        function checkConfig() {
+            const tokenConfigured = GITHUB_TOKEN !== 'SEU_GITHUB_TOKEN_AQUI' && GITHUB_TOKEN.length > 10;
+            const gistConfigured = GIST_ID !== 'SEU_GIST_ID_AQUI' && GIST_ID.length > 10;
+
+            if (!tokenConfigured || !gistConfigured) {
+                addLine('<span class="error">✗ Configuração incompleta!</span>');
+                addLine('<span class="warning">Configure GITHUB_TOKEN e GIST_ID no código</span>');
+                addLine('<span class="info">Digite "config" para ver o status</span>');
+                return false;
+            }
+            return true;
+        }
+
+        async function updateGist(data) {
+            const response = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': `token ${GITHUB_TOKEN}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    files: {
+                        'status.json': {
+                            content: JSON.stringify(data, null, 2)
+                        }
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            return await response.json();
+        }
+
+        async function fetchGist() {
+            const response = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+                headers: {
+                    'Authorization': `token ${GITHUB_TOKEN}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const gist = await response.json();
+            const content = gist.files['status.json'].content;
+            return JSON.parse(content);
+        }
+
+        function addLine(html) {
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            line.innerHTML = html;
+            output.appendChild(line);
+        }
+
+        async function updateStatus() {
+            if (!checkConfig()) {
+                statusIndicator.className = 'status-indicator status-inactive';
+                return;
+            }
+
+            try {
+                const data = await fetchGist();
+
+                if (data.maintenanceMode === 'active') {
+                    statusIndicator.className = 'status-indicator status-active';
+                } else {
+                    statusIndicator.className = 'status-indicator status-inactive';
+                }
+            } catch (error) {
+                statusIndicator.className = 'status-indicator status-inactive';
+            }
+        }
+
+        // Update status every 5 seconds
+        setInterval(updateStatus, 5000);
+    </script>
+</body>
+
+</html>
